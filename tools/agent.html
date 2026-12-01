@@ -1,0 +1,2473 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Artificial Analysis Coding Agent Index — 编程智能体评测榜单</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f9fafc;
+      --surface-hover: #f1f5ff;
+      --surface-selected: #eef2ff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-header-sorted: #e8edff;
+      --accent-hover: #4338ca;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --hero-bg: linear-gradient(135deg, #eef2ff 0%, #f8fafc 55%, #f0fdfa 100%);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.14);
+      --bar-track: #e2e8f0;
+      --sticky-shadow: 6px 0 12px -6px rgba(15, 23, 42, 0.12);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #162033;
+      --surface-hover: #1e293b;
+      --surface-selected: #1e1b4b;
+      --border: #243044;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #818cf8;
+      --accent-soft: rgba(129, 140, 248, 0.14);
+      --accent-header-sorted: #1e2645;
+      --accent-hover: #a5b4fc;
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.12);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.13);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.13);
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.12);
+      --hero-bg: linear-gradient(135deg, #171e38 0%, #0f172a 55%, #0e2429 100%);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+      --bar-track: #263348;
+      --sticky-shadow: 6px 0 12px -6px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .num { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.82); }
+    }
+    .spin { display: inline-block; animation: spin 0.9s linear infinite; }
+
+    /* Hero Header */
+    .hero {
+      background: var(--hero-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 26px 24px 20px;
+    }
+    .container {
+      max-width: 1560px;
+      margin: 0 auto;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
+    .meta-pill {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .hero-desc {
+      margin: 0;
+      max-width: 820px;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    /* Live Sync Status Strip */
+    .sync-bar {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      box-shadow: var(--shadow-sm);
+    }
+    .sync-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--text-muted);
+    }
+    .sync-dot.loading { background: var(--accent); animation: pulseDot 1s ease-in-out infinite; }
+    .sync-dot.live { background: var(--green); }
+    .sync-dot.snapshot { background: var(--amber); }
+    .sync-dot.error { background: var(--rose); }
+    .sync-msg { color: var(--text); font-weight: 500; }
+    .sync-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-muted);
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+    .sync-badge {
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .sync-badge-fast { background: var(--green-soft); color: var(--green); }
+    .sync-badge-idb { background: var(--accent-soft); color: var(--accent); }
+    .sync-badge-warn { background: var(--amber-soft); color: var(--amber); }
+    .sync-badge-err { background: var(--rose-soft); color: var(--rose); }
+
+    /* Benchmark Pillar Strip */
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .pillar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .pillar-title {
+      font-weight: 650;
+      font-size: 13px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pillar-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .pillar-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .pillar-weight {
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--text-secondary);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* Main Content */
+    .main {
+      padding: 18px 24px 48px;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .kpi-val {
+      font-size: 19px;
+      font-weight: 750;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Controls Card */
+    .controls-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .preset-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill-tab {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-secondary);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill-tab:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .pill-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .pill-tab .cnt {
+      opacity: 0.8;
+      font-size: 11.5px;
+      margin-left: 3px;
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 4px 11px;
+      font-size: 12.5px;
+      font-weight: 500;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+      font-weight: 600;
+    }
+
+    .filters-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1 1 240px;
+      min-width: 200px;
+      max-width: 360px;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .input, .select {
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      padding: 0 10px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--accent);
+    }
+    .search-input {
+      width: 100%;
+      padding-left: 32px;
+    }
+    .select {
+      min-width: 135px;
+      cursor: pointer;
+    }
+    .result-hint {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Table Wrapper — Auto height, single page vertical scroll */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .table-scroll {
+      overflow-x: auto;
+      overflow-y: hidden;
+      position: relative;
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13px;
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border-strong);
+      padding: 10px 11px;
+      text-align: right;
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      user-select: none;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    thead th:hover {
+      background: var(--surface-hover);
+      color: var(--accent);
+    }
+    thead th.no-sort { cursor: default; }
+    thead th.no-sort:hover { background: var(--surface-alt); color: var(--text-secondary); }
+    thead th.left { text-align: left; }
+    thead th.center { text-align: center; }
+    thead th.sorted { color: var(--accent); background: var(--accent-header-sorted); }
+
+    .th-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .th-sub {
+      display: block;
+      font-size: 10px;
+      font-weight: 450;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+    .sort-icon {
+      font-size: 10px;
+      opacity: 0.35;
+      display: inline-block;
+      width: 10px;
+      text-align: center;
+    }
+    thead th.sorted .sort-icon { opacity: 1; color: var(--accent); }
+
+    /* Sticky left columns */
+    .sticky-c1 {
+      position: sticky;
+      left: 0;
+      z-index: 8;
+      width: 48px;
+      min-width: 48px;
+      max-width: 48px;
+      padding-left: 6px !important;
+      padding-right: 6px !important;
+    }
+    .sticky-c2 {
+      position: sticky;
+      left: 48px;
+      z-index: 8;
+      width: 46px;
+      min-width: 46px;
+      max-width: 46px;
+      padding-left: 4px !important;
+      padding-right: 4px !important;
+    }
+    .sticky-c3 {
+      position: sticky;
+      left: 94px;
+      z-index: 8;
+      min-width: 270px;
+      max-width: 330px;
+      box-shadow: var(--sticky-shadow);
+    }
+    thead th.sticky-c1, thead th.sticky-c2, thead th.sticky-c3 {
+      z-index: 30;
+      background: var(--surface-alt);
+    }
+    thead th.sticky-c1.sorted, thead th.sticky-c2.sorted, thead th.sticky-c3.sorted {
+      background: var(--accent-header-sorted);
+    }
+    thead th.sticky-c1:hover, thead th.sticky-c3:hover {
+      background: var(--surface-hover);
+    }
+
+    tbody tr.data-row {
+      background: var(--surface);
+      transition: background 0.1s ease;
+      cursor: pointer;
+    }
+    tbody tr.data-row > td.sticky-c1,
+    tbody tr.data-row > td.sticky-c2,
+    tbody tr.data-row > td.sticky-c3 {
+      background: var(--surface);
+    }
+    tbody tr.data-row:nth-child(4n+3),
+    tbody tr.data-row:nth-child(4n+3) > td.sticky-c1,
+    tbody tr.data-row:nth-child(4n+3) > td.sticky-c2,
+    tbody tr.data-row:nth-child(4n+3) > td.sticky-c3 {
+      background: var(--surface-alt);
+    }
+    tbody tr.data-row:hover,
+    tbody tr.data-row:hover > td.sticky-c1,
+    tbody tr.data-row:hover > td.sticky-c2,
+    tbody tr.data-row:hover > td.sticky-c3 {
+      background: var(--surface-hover);
+    }
+    tbody tr.data-row.pinned,
+    tbody tr.data-row.pinned > td.sticky-c1,
+    tbody tr.data-row.pinned > td.sticky-c2,
+    tbody tr.data-row.pinned > td.sticky-c3 {
+      background: var(--surface-selected);
+    }
+    tbody tr.data-row.expanded,
+    tbody tr.data-row.expanded > td.sticky-c1,
+    tbody tr.data-row.expanded > td.sticky-c2,
+    tbody tr.data-row.expanded > td.sticky-c3 {
+      background: var(--surface-hover);
+    }
+    tbody tr.data-row td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    tbody tr.data-row td.left { text-align: left; }
+    tbody tr.data-row td.center { text-align: center; }
+
+    /* Rank Badge */
+    .rank-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .rank-1 { background: #fef3c7; color: #b45309; }
+    .rank-2 { background: #e2e8f0; color: #334155; }
+    .rank-3 { background: #ffedd5; color: #c2410c; }
+    [data-theme="dark"] .rank-1 { background: rgba(251, 191, 36, 0.22); color: #fcd34d; }
+    [data-theme="dark"] .rank-2 { background: rgba(148, 163, 184, 0.22); color: #e2e8f0; }
+    [data-theme="dark"] .rank-3 { background: rgba(251, 146, 60, 0.22); color: #fdba74; }
+
+    /* Agent / Model Cell */
+    .agent-cell {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .creator-bar {
+      width: 4px;
+      height: 30px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .agent-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .agent-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    .agent-name {
+      font-weight: 650;
+      color: var(--text);
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .model-line {
+      font-size: 12px;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 290px;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+    .tag-default { background: var(--accent-soft); color: var(--accent); }
+    .tag-router { background: var(--amber-soft); color: var(--amber); }
+    .tag-unavail { background: var(--rose-soft); color: var(--rose); }
+
+    .effort-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: lowercase;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .eff-xhigh, .eff-max { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+    .eff-high { background: var(--teal-soft); border-color: transparent; color: var(--teal); }
+    .eff-medium { background: var(--amber-soft); border-color: transparent; color: var(--amber); }
+    .eff-low { background: var(--surface-alt); color: var(--text-muted); }
+
+    /* Score Bar */
+    .score-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: flex-end;
+      min-width: 116px;
+    }
+    .score-bar-bg {
+      width: 62px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bar-track);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .score-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6366f1, #0ea5e9);
+    }
+    .score-val {
+      font-weight: 750;
+      font-size: 13.5px;
+      min-width: 42px;
+      text-align: right;
+      color: var(--text);
+    }
+
+    .sub-score {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12.5px;
+      min-width: 52px;
+      text-align: right;
+    }
+    .sub-best {
+      outline: 1.5px solid var(--accent);
+      font-weight: 750;
+    }
+
+    .na { color: var(--text-muted); font-style: italic; }
+    .warn-val { color: var(--rose); font-weight: 600; }
+    .ok-val { color: var(--text-muted); }
+
+    /* Pin Checkbox */
+    .pin-cb {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      vertical-align: middle;
+    }
+
+    /* Expandable Detail Row */
+    tr.detail-row { display: none; background: var(--surface-alt); }
+    tr.detail-row.open { display: table-row; }
+    tr.detail-row > td {
+      padding: 0;
+      border-bottom: 2px solid var(--accent);
+      background: var(--surface-alt);
+    }
+    .detail-panel {
+      position: sticky;
+      left: 0;
+      width: var(--scroll-viewport-w, 100%);
+      max-width: 100%;
+      padding: 16px 20px 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 16px;
+      white-space: normal;
+      box-sizing: border-box;
+    }
+    .detail-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 15px;
+      min-width: 0;
+      overflow-x: auto;
+    }
+    .detail-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .mini-table th {
+      text-align: right;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 5px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .mini-table th:first-child, .mini-table td:first-child { text-align: left; }
+    .mini-table td {
+      text-align: right;
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .mini-table tr:last-child td { border-bottom: none; }
+
+    .pct-group { margin-bottom: 12px; }
+    .pct-group:last-child { margin-bottom: 0; }
+    .pct-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 5px;
+      color: var(--text-secondary);
+    }
+    .pct-track {
+      position: relative;
+      height: 18px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .pct-whisker {
+      position: absolute;
+      top: 50%;
+      height: 2px;
+      background: var(--border-strong);
+      transform: translateY(-50%);
+    }
+    .pct-iqr {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent);
+      border-radius: 3px;
+    }
+    .pct-med {
+      position: absolute;
+      top: 1px;
+      bottom: 1px;
+      width: 2.5px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+    .pct-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .tok-stack {
+      display: flex;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bar-track);
+      margin: 6px 0;
+    }
+    .meta-kv {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .meta-kv strong { color: var(--text); font-weight: 600; }
+
+    /* Column visibility toggle */
+    .ext-col { display: none; }
+    .show-all .ext-col { display: table-cell; }
+
+    /* Floating Compare Bar */
+    .compare-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      background: var(--text);
+      color: var(--surface);
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 50;
+      transition: transform 0.22s ease;
+    }
+    .compare-bar.visible { transform: translateX(-50%) translateY(0); }
+    .compare-bar button {
+      border: none;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cb-primary { background: var(--accent); color: #fff; }
+    .cb-ghost { background: rgba(255,255,255,0.16); color: var(--surface); }
+
+    /* Compare Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 1180px;
+      width: 100%;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-head h2 { margin: 0; font-size: 16px; }
+    .modal-body { overflow: auto; padding: 14px 18px; }
+    .cmp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .cmp-table th, .cmp-table td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    .cmp-table th:first-child, .cmp-table td:first-child {
+      text-align: left;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      width: 170px;
+    }
+    .cmp-best {
+      background: var(--green-soft);
+      color: var(--green);
+      font-weight: 700;
+      border-radius: 5px;
+    }
+
+    /* Footer / Methodology */
+    .footer-card {
+      margin-top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+    }
+    .footer-card h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px 24px;
+    }
+    .footer-card p { margin: 0 0 6px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 56px 20px;
+      color: var(--text-muted);
+    }
+    .loading-spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @media (max-width: 1120px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .pillars { grid-template-columns: 1fr; }
+      .detail-panel { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .hero, .main { padding-left: 14px; padding-right: 14px; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      h1 { font-size: 21px; }
+      .sticky-c1, .sticky-c2, .sticky-c3 { position: static; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="container">
+    <div class="hero-top">
+      <div>
+        <div class="badge-row">
+          <span class="eyebrow">AI Coding Agent Leaderboard · 在线实时版</span>
+          <span class="meta-pill" id="pillUpdated">官方数据时间：加载中…</span>
+          <span class="meta-pill" id="pillCounts">评测配置：加载中…</span>
+        </div>
+        <h1>Artificial Analysis Coding Agent Index</h1>
+        <p class="hero-desc">
+          在线实时抓取并解析 Artificial Analysis 官方公开数据，端到端评估真实软件工程任务中的编程智能体系统（Agent Harness + 底层模型 + 推理档位）。若单次完整获取耗时超过 5 秒，将自动保存最新数据快照至 IndexedDB 供下次打开瞬时展示；5 秒内完成则保持实时直连不缓存快照。
+        </p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="btnRefresh" title="强制重新在线获取最新数据">
+          <span id="refreshIcon">↻</span> <span id="refreshLabel">刷新数据</span>
+        </button>
+        <a class="btn" href="https://artificialanalysis.ai/agents/coding-agents" target="_blank" rel="noopener noreferrer">
+          ↗ 官方原站
+        </a>
+        <button class="btn" id="btnExportCsv" title="导出当前筛选结果为 CSV">⬇ 导出 CSV</button>
+        <button class="btn" id="btnTheme" title="切换浅色 / 深色主题">🌙 深色模式</button>
+      </div>
+    </div>
+
+    <!-- Live Sync Status Strip -->
+    <div class="sync-bar" id="syncBar">
+      <div class="sync-left">
+        <span class="sync-dot loading" id="syncDot"></span>
+        <span class="sync-msg" id="syncMsg">正在初始化并在线获取最新数据…</span>
+        <span class="sync-badge sync-badge-idb" id="syncBadge" style="display:none"></span>
+      </div>
+      <div class="sync-meta mono" id="syncMeta"></div>
+    </div>
+
+    <div class="pillars">
+      <div class="pillar">
+        <div>
+          <div class="pillar-title"><span class="pillar-dot" style="background:#4f46e5"></span>FrontierCode-AA 2.0</div>
+          <div class="pillar-sub">真实仓库软件工程实现 · 132 项任务 · Cognition / Artificial Analysis</div>
+        </div>
+        <span class="pillar-weight">权重 1/3</span>
+      </div>
+      <div class="pillar">
+        <div>
+          <div class="pillar-title"><span class="pillar-dot" style="background:#0d9488"></span>Terminal-Bench 4.1</div>
+          <div class="pillar-sub">自主终端命令行执行 · 66 项任务 · Laude Institute</div>
+        </div>
+        <span class="pillar-weight">权重 1/3</span>
+      </div>
+      <div class="pillar">
+        <div>
+          <div class="pillar-title"><span class="pillar-dot" style="background:#d97706"></span>SWE-Atlas-QnA-AA</div>
+          <div class="pillar-sub">代码库深度理解与技术问答 · 124 项任务 · Scale AI / AA</div>
+        </div>
+        <span class="pillar-weight">权重 1/3</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <div class="container">
+    <!-- Dynamic KPI Summary -->
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <!-- Filters & Controls -->
+    <section class="controls-card">
+      <div class="controls-row">
+        <div class="preset-tabs" id="presetTabs">
+          <button class="pill-tab active" data-preset="all">全部评测 <span class="cnt" id="cntAll">(0)</span></button>
+          <button class="pill-tab" data-preset="default">官方默认代表 <span class="cnt" id="cntDefault">(0)</span></button>
+          <button class="pill-tab" data-preset="highlighted">官方亮点 <span class="cnt" id="cntHi">(0)</span></button>
+          <button class="pill-tab" data-preset="glm53">同模型 Harness · GLM-5.3-Flash <span class="cnt" id="cntGlm"></span></button>
+          <button class="pill-tab" data-preset="gpt6luna">同模型 Harness · GPT-6 Luna <span class="cnt" id="cntLuna"></span></button>
+          <button class="pill-tab" data-preset="pinned" id="tabPinned" style="display:none">仅看已勾选 <span class="cnt" id="pinnedTabCnt">(0)</span></button>
+        </div>
+
+        <div class="seg-control" role="group" aria-label="列视图模式">
+          <button class="seg-btn active" data-cols="core">核心指标</button>
+          <button class="seg-btn" data-cols="all">完整指标 (+7列)</button>
+        </div>
+      </div>
+
+      <div class="filters-bar">
+        <div class="search-wrap">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" class="input search-input" id="searchInput" placeholder="搜索 Agent、模型、厂商或 Provider..." />
+        </div>
+
+        <select class="select" id="filterAgent" aria-label="按 Agent 筛选">
+          <option value="">全部 Agent Harness</option>
+        </select>
+
+        <select class="select" id="filterCreator" aria-label="按厂商筛选">
+          <option value="">全部厂商 (Creator)</option>
+        </select>
+
+        <select class="select" id="filterEffort" aria-label="按推理档位筛选">
+          <option value="">全部推理档位</option>
+        </select>
+
+        <button class="btn" id="btnReset">重置筛选</button>
+        <span class="result-hint" id="resultHint">显示 0 / 0 项</span>
+      </div>
+    </section>
+
+    <!-- Main Leaderboard Table -->
+    <section class="table-card">
+      <div class="table-scroll" id="tableScroll">
+        <table id="indexTable">
+          <thead>
+            <tr>
+              <th class="sticky-c1 center" data-sort="rank" title="按默认综合排名排序">
+                <span class="th-inner"># <span class="sort-icon">↕</span></span>
+              </th>
+              <th class="sticky-c2 center no-sort" title="勾选以进行并排对比">对比</th>
+              <th class="sticky-c3 left" data-sort="label">
+                <span class="th-inner">Agent Harness &amp; 模型 <span class="sort-icon">↕</span></span>
+                <span class="th-sub">点击行展开子基准与分布详情</span>
+              </th>
+              <th class="center" data-sort="effort">
+                <span class="th-inner">推理档位 <span class="sort-icon">↕</span></span>
+                <span class="th-sub">Effort</span>
+              </th>
+              <th data-sort="index" class="sorted">
+                <span class="th-inner">综合指数 <span class="sort-icon">↓</span></span>
+                <span class="th-sub">Coding Agent Index</span>
+              </th>
+              <th data-sort="fc">
+                <span class="th-inner">FrontierCode 2.0 <span class="sort-icon">↕</span></span>
+                <span class="th-sub">工程实现 (132题)</span>
+              </th>
+              <th data-sort="tb">
+                <span class="th-inner">Terminal-Bench 4.1 <span class="sort-icon">↕</span></span>
+                <span class="th-sub">终端执行 (66题)</span>
+              </th>
+              <th data-sort="sa">
+                <span class="th-inner">SWE-Atlas-QnA <span class="sort-icon">↕</span></span>
+                <span class="th-sub">代码问答 (124题)</span>
+              </th>
+              <th data-sort="cost">
+                <span class="th-inner">单任务成本 <span class="sort-icon">↕</span></span>
+                <span class="th-sub">Mean USD / Task</span>
+              </th>
+              <th data-sort="timeSec">
+                <span class="th-inner">执行耗时 <span class="sort-icon">↕</span></span>
+                <span class="th-sub">Wall Time / Task</span>
+              </th>
+              <th data-sort="totTok">
+                <span class="th-inner">总 Tokens <span class="sort-icon">↕</span></span>
+                <span class="th-sub">Mean / Task</span>
+              </th>
+              <th data-sort="cacheRate">
+                <span class="th-inner">缓存命中率 <span class="sort-icon">↕</span></span>
+                <span class="th-sub">Cache Hit Rate</span>
+              </th>
+              <!-- Extended columns -->
+              <th class="ext-col" data-sort="sumCost">
+                <span class="th-inner">全套评测成本 <span class="sort-icon">↕</span></span>
+                <span class="th-sub">Total Suite USD</span>
+              </th>
+              <th class="ext-col" data-sort="steps">
+                <span class="th-inner">平均步数 <span class="sort-icon">↕</span></span>
+                <span class="th-sub">Steps / Task</span>
+              </th>
+              <th class="ext-col" data-sort="inTok">
+                <span class="th-inner">输入 Tokens <span class="sort-icon">↕</span></span>
+                <span class="th-sub">Input / Task</span>
+              </th>
+              <th class="ext-col" data-sort="outTok">
+                <span class="th-inner">输出 Tokens <span class="sort-icon">↕</span></span>
+                <span class="th-sub">Output / Task</span>
+              </th>
+              <th class="ext-col" data-sort="safetyRate">
+                <span class="th-inner">安全拒答率 <span class="sort-icon">↕</span></span>
+                <span class="th-sub">Safety Refusal</span>
+              </th>
+              <th class="ext-col" data-sort="rhRate">
+                <span class="th-inner">作弊违规率 <span class="sort-icon">↕</span></span>
+                <span class="th-sub">Reward Hacking</span>
+              </th>
+              <th class="ext-col left" data-sort="provider">
+                <span class="th-inner">评测 Provider <span class="sort-icon">↕</span></span>
+                <span class="th-sub">API Endpoint</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Methodology & Notes -->
+    <section class="footer-card">
+      <h3>指标说明、在线获取与快照策略</h3>
+      <div class="footer-grid">
+        <div>
+          <p><strong>综合指数（Coding Agent Index）：</strong>由 FrontierCode-AA 2.0、Terminal-Bench 4.1 与 SWE-Atlas-QnA-AA 三个公开基准等权平均（各占 1/3）计算得出。每项任务默认评测 3 次取均值，再对基准内全部任务等权平均。</p>
+          <p><strong>官方默认代表（Default）：</strong>Artificial Analysis 页面默认展示的代表性旗舰 Agent 配置；其余配置涵盖不同推理档位（Low/Medium/High/Xhigh/Max）及跨 Harness 统一底座模型的横向对比。</p>
+        </div>
+        <div>
+          <p><strong>在线数据获取与 5 秒快照规则：</strong>页面直接在线拉取 <code>artificialanalysis.ai/agents/coding-agents</code> 并实时解析其 Next.js RSC 完整数据流。若完整获取耗时 <strong>&gt; 5 秒</strong>，自动将最新快照存入浏览器 IndexedDB，下次打开页面先秒开展示快照并后台静默更新；若 <strong>≤ 5 秒</strong> 内完成，则不保存本地快照（并清理旧快照）。</p>
+          <p><strong>成本、耗时与安全审计：</strong>单任务成本为平均 API 费用（美元），耗时为端到端真实墙钟时间；安全拒答率与奖励作弊违规率均来自官方评测审计结果。</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- Floating Compare Action Bar -->
+<div class="compare-bar" id="compareBar">
+  <span id="compareCountText">已选择 0 项</span>
+  <button class="cb-primary" id="btnOpenCompare">并排对比</button>
+  <button class="cb-ghost" id="btnFilterPinned">仅看选中项</button>
+  <button class="cb-ghost" id="btnClearPinned">清空</button>
+</div>
+
+<!-- Side-by-Side Compare Modal -->
+<div class="modal-backdrop" id="compareModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Agent 并排对比">
+    <div class="modal-head">
+      <h2>Coding Agent 并排对比</h2>
+      <button class="btn" id="btnCloseModal">✕ 关闭</button>
+    </div>
+    <div class="modal-body" id="compareModalBody"></div>
+  </div>
+</div>
+
+<script>
+const SOURCE_URL = 'https://artificialanalysis.ai/agents/coding-agents';
+const SNAPSHOT_THRESHOLD_MS = 5000;
+const IDB_NAME = 'aa_coding_agent_index_db';
+const IDB_STORE = 'snapshots';
+const IDB_KEY = 'latest';
+
+let RAW_DATA = [];
+
+const state = {
+  preset: 'all',
+  search: '',
+  agent: '',
+  creator: '',
+  effort: '',
+  sortKey: 'index',
+  sortDir: 'desc',
+  showAllCols: false,
+  expandedIds: new Set(),
+  pinnedIds: new Set(),
+  isLoading: false,
+  lastError: null,
+  hasData: false,
+};
+
+const DEFAULT_DESC_KEYS = new Set(['index', 'fc', 'tb', 'sa', 'cacheRate', 'totTok', 'inTok', 'outTok', 'steps', 'sumCost']);
+const EFFORT_ORDER = { max: 6, xhigh: 5, high: 4, medium: 3, low: 2, router: 1, default: 0 };
+
+/* ---------------- IndexedDB Snapshot Helpers ---------------- */
+function openSnapshotDB() {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') {
+      reject(new Error('IndexedDB 不可用'));
+      return;
+    }
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) {
+        db.createObjectStore(IDB_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error('无法打开 IndexedDB'));
+  });
+}
+
+async function idbGetSnapshot() {
+  try {
+    const db = await openSnapshotDB();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+      tx.oncomplete = () => db.close();
+    });
+  } catch {
+    return null;
+  }
+}
+
+async function idbSaveSnapshot(snapshot) {
+  try {
+    const db = await openSnapshotDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(snapshot, IDB_KEY);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => { db.close(); reject(tx.error); };
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function idbClearSnapshot() {
+  try {
+    const db = await openSnapshotDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).delete(IDB_KEY);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => { db.close(); reject(tx.error); };
+    });
+  } catch {
+    // ignore
+  }
+}
+
+/* ---------------- Dynamic Next.js RSC Parser ---------------- */
+function parseCodingAgentsFromHtml(html) {
+  const re = /self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)/g;
+  let stream = '';
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    try {
+      stream += JSON.parse('"' + m[1] + '"');
+    } catch {
+      // skip malformed chunk
+    }
+  }
+  if (!stream) throw new Error('未在返回页面中找到 Next.js RSC 数据流');
+
+  const rawMap = new Map();
+  const bytes = new TextEncoder().encode(stream);
+  const decoder = new TextDecoder();
+  let i = 0;
+  const n = bytes.length;
+
+  while (i < n) {
+    while (i < n && (bytes[i] === 10 || bytes[i] === 13)) i++;
+    if (i >= n) break;
+
+    let colon = i;
+    while (colon < n && bytes[colon] !== 58 && colon - i < 16) colon++;
+    if (colon >= n || bytes[colon] !== 58) {
+      while (i < n && bytes[i] !== 10) i++;
+      continue;
+    }
+    const id = decoder.decode(bytes.subarray(i, colon));
+    const pos = colon + 1;
+
+    if (pos < n && bytes[pos] === 84 /* 'T' */) {
+      let comma = pos + 1;
+      while (comma < n && bytes[comma] !== 44 && comma - pos < 16) comma++;
+      if (comma < n && bytes[comma] === 44) {
+        const byteLen = parseInt(decoder.decode(bytes.subarray(pos + 1, comma)), 16);
+        if (!Number.isNaN(byteLen) && byteLen >= 0) {
+          const start = comma + 1;
+          const end = Math.min(n, start + byteLen);
+          rawMap.set(id, { type: 'T', text: decoder.decode(bytes.subarray(start, end)) });
+          i = end;
+          continue;
+        }
+      }
+    }
+
+    let nl = pos;
+    while (nl < n && bytes[nl] !== 10) nl++;
+    rawMap.set(id, { type: 'J', text: decoder.decode(bytes.subarray(pos, nl)) });
+    i = nl + 1;
+  }
+
+  const parsedCache = new Map();
+  function getNode(id) {
+    if (parsedCache.has(id)) return parsedCache.get(id);
+    const entry = rawMap.get(id);
+    if (!entry) return undefined;
+    if (entry.type === 'T') {
+      parsedCache.set(id, entry.text);
+      return entry.text;
+    }
+    const txt = entry.text;
+    if (!txt || (txt[0] !== '[' && txt[0] !== '{' && txt[0] !== '"')) {
+      parsedCache.set(id, txt);
+      return txt;
+    }
+    try {
+      const val = JSON.parse(txt);
+      parsedCache.set(id, val);
+      return val;
+    } catch {
+      parsedCache.set(id, txt);
+      return txt;
+    }
+  }
+
+  function resolveRef(str, depth = 0) {
+    if (depth > 20) return str;
+    const parts = str.slice(1).split(':');
+    let node = getNode(parts[0]);
+    if (node === undefined) return null;
+    for (let k = 1; k < parts.length; k++) {
+      const p = parts[k];
+      if (p === 'props' && Array.isArray(node) && node[0] === '$' && node.length >= 4) {
+        node = node[3];
+        continue;
+      }
+      if (node == null) return null;
+      if (Array.isArray(node)) node = node[Number(p)];
+      else if (typeof node === 'object') node = node[p];
+      else return null;
+    }
+    return resolveAll(node, depth + 1);
+  }
+
+  function resolveAll(obj, depth = 0) {
+    if (depth > 25) return obj;
+    if (typeof obj === 'string') {
+      if (obj === '$undefined') return null;
+      if (obj.startsWith('$') && obj.includes(':')) return resolveRef(obj, depth);
+      return obj;
+    }
+    if (Array.isArray(obj)) return obj.map(x => resolveAll(x, depth + 1));
+    if (obj && typeof obj === 'object') {
+      const out = {};
+      for (const [k, v] of Object.entries(obj)) out[k] = resolveAll(v, depth + 1);
+      return out;
+    }
+    return obj;
+  }
+
+  function findBenchmarkRows(obj) {
+    if (!obj || typeof obj !== 'object') return null;
+    if (Array.isArray(obj)) {
+      for (const item of obj) {
+        const found = findBenchmarkRows(item);
+        if (found) return found;
+      }
+      return null;
+    }
+    if (Array.isArray(obj.benchmarkRows) && obj.benchmarkRows.length > 0) {
+      return obj.benchmarkRows;
+    }
+    for (const val of Object.values(obj)) {
+      if (val && typeof val === 'object') {
+        const found = findBenchmarkRows(val);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+
+  let rawRows = null;
+  for (const [id, entry] of rawMap.entries()) {
+    if (entry.type === 'J' && entry.text.includes('"benchmarkRows"')) {
+      rawRows = findBenchmarkRows(getNode(id));
+      if (rawRows) break;
+    }
+  }
+  if (!rawRows) throw new Error('未能解析出 benchmarkRows 数据，官方页面结构可能已变更');
+
+  const resolvedRows = resolveAll(rawRows);
+  resolvedRows.sort((a, b) => (b?.indexScore ?? -1) - (a?.indexScore ?? -1));
+
+  let latestMat = null;
+  const records = resolvedRows.map((r, idx) => {
+    const evMap = {};
+    for (const e of (r.evals || [])) {
+      evMap[e.datasetIndexName] = e;
+      const mat = e.rewardHacking?.materializedAt;
+      if (mat && (!latestMat || mat > latestMat)) latestMat = mat;
+    }
+    const fc = evMap['frontiercode-v2.0'] || {};
+    const tb = evMap['terminal-bench-v4'] || {};
+    const sa = evMap['swe-atlas-qna'] || {};
+    const m = r.mean || {};
+    const sums = r.sums || {};
+    const pct = r.percentiles || {};
+    const vers = r.versions || {};
+
+    const getVer = slug => {
+      const v = vers[slug] || {};
+      const mn = v.min?.version;
+      const mx = v.max?.version;
+      if (mn && mx && mn !== mx) return `${mn} – ${mx}`;
+      return mn || mx || null;
+    };
+
+    let rhFlagged = 0, rhRetained = 0;
+    for (const ev of [fc, tb, sa]) {
+      const rh = ev.rewardHacking;
+      if (rh && rh.retainedAttemptCount) {
+        rhFlagged += rh.flaggedAttemptCount || 0;
+        rhRetained += rh.retainedAttemptCount || 0;
+      }
+    }
+    const rhOverall = rhRetained > 0 ? rhFlagged / rhRetained : 0;
+    const effort = r.model?.effort?.label || (r.isRouter ? 'router' : 'default');
+
+    return {
+      id: r.id,
+      rank: idx + 1,
+      agent: r.display?.agent || r.agentName,
+      agentRaw: r.agentName,
+      model: r.display?.model || r.model?.name || '',
+      label: r.displayLabel || `${r.agentName} - ${r.model?.name || ''}`,
+      creator: r.agentCreator?.name || 'Unknown',
+      creatorColor: r.agentCreator?.color || '#6366f1',
+      modelCreators: (r.modelCreators || []).map(c => c.name),
+      provider: r.provider || 'unknown',
+      effort,
+      isDefault: Boolean(r.isDefault),
+      isHighlighted: Boolean(r.isHighlighted),
+      isUnavailable: Boolean(r.isUnavailable),
+      isRouter: Boolean(r.isRouter),
+      hasTieredPricing: Boolean(r.hasTieredPricing),
+      index: r.indexScore ?? null,
+      fc: fc.mean?.reward ?? null,
+      tb: tb.mean?.reward ?? null,
+      sa: sa.mean?.reward ?? null,
+      cost: m.costUsd ?? null,
+      sumCost: sums.costUsd ?? null,
+      timeSec: m.agentWallTimeSec ?? null,
+      steps: m.steps ?? null,
+      inTok: m.inputTokens ?? null,
+      outTok: m.outputTokens ?? null,
+      cacheTok: m.cacheTokens ?? null,
+      totTok: m.totalTokens ?? null,
+      cacheRate: m.cacheHitRate ?? null,
+      safetyRate: r.safety?.rate ?? 0,
+      rhRate: rhOverall,
+      pctCost: pct.costUsd || null,
+      pctTok: pct.totalTokens || null,
+      evals: {
+        fc: { score: fc.mean?.reward ?? null, inTok: fc.mean?.inputTokens ?? null, outTok: fc.mean?.outputTokens ?? null, safety: fc.safety?.rate ?? 0, rh: fc.rewardHacking ? (fc.rewardHacking.rate ?? 0) : null, ver: getVer('frontiercode-v2.0') },
+        tb: { score: tb.mean?.reward ?? null, inTok: tb.mean?.inputTokens ?? null, outTok: tb.mean?.outputTokens ?? null, safety: tb.safety?.rate ?? 0, rh: tb.rewardHacking ? (tb.rewardHacking.rate ?? 0) : null, ver: getVer('terminal-bench-v4') },
+        sa: { score: sa.mean?.reward ?? null, inTok: sa.mean?.inputTokens ?? null, outTok: sa.mean?.outputTokens ?? null, safety: sa.safety?.rate ?? 0, rh: sa.rewardHacking ? (sa.rewardHacking.rate ?? 0) : null, ver: getVer('swe-atlas-qna') },
+      },
+    };
+  });
+
+  return { records, materializedAt: latestMat };
+}
+
+/* ---------------- Online Fetch With Ordered CORS Fallback ---------------- */
+function getFetchEndpoints() {
+  const encoded = encodeURIComponent(SOURCE_URL);
+  const host = location.hostname;
+  const isLocalHttp = (location.protocol === 'http:' || location.protocol === 'https:') &&
+    (host === 'localhost' || host === '127.0.0.1' || host === '[::1]');
+
+  const list = [];
+  if (isLocalHttp) {
+    list.push({
+      name: 'corsfix',
+      url: `https://proxy.corsfix.com/?${SOURCE_URL}`,
+      timeoutMs: 12000,
+      extract: async resp => resp.text(),
+    });
+  }
+  list.push(
+    {
+      name: 'allorigins-raw',
+      url: `https://api.allorigins.win/raw?url=${encoded}`,
+      timeoutMs: 28000,
+      extract: async resp => resp.text(),
+    },
+    {
+      name: 'allorigins-get',
+      url: `https://api.allorigins.win/get?url=${encoded}`,
+      timeoutMs: 28000,
+      extract: async resp => {
+        const j = await resp.json();
+        return j.contents || '';
+      },
+    },
+    {
+      name: 'codetabs',
+      url: `https://api.codetabs.com/v1/proxy?quest=${encoded}`,
+      timeoutMs: 22000,
+      extract: async resp => resp.text(),
+    },
+    {
+      name: 'direct',
+      url: SOURCE_URL,
+      timeoutMs: 12000,
+      extract: async resp => resp.text(),
+    }
+  );
+  return list;
+}
+
+async function fetchWithTimeout(url, timeoutMs) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    return await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchOnlineDataset(onAttempt) {
+  const endpoints = getFetchEndpoints();
+  const errors = [];
+  const tStart = performance.now();
+
+  for (const ep of endpoints) {
+    if (onAttempt) onAttempt(ep.name);
+    try {
+      const resp = await fetchWithTimeout(ep.url, ep.timeoutMs);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const html = await ep.extract(resp);
+      if (!html || !html.includes('benchmarkRows')) {
+        throw new Error('响应未包含完整评测数据');
+      }
+      const parsed = parseCodingAgentsFromHtml(html);
+      const elapsedMs = Math.round(performance.now() - tStart);
+      return {
+        records: parsed.records,
+        materializedAt: parsed.materializedAt,
+        fetchedAt: Date.now(),
+        elapsedMs,
+        sourceName: ep.name,
+      };
+    } catch (err) {
+      const msg = err?.name === 'AbortError' ? '请求超时' : (err?.message || String(err));
+      errors.push(`${ep.name}: ${msg}`);
+    }
+  }
+  throw new Error(`所有在线通道均获取失败 (${errors.join(' | ')})`);
+}
+
+/* ---------------- Formatting Helpers ---------------- */
+function fmtPct(v, digits = 1) {
+  if (v === null || v === undefined) return '<span class="na">N/A</span>';
+  return (v * 100).toFixed(digits) + '%';
+}
+function fmtScore(v) {
+  if (v === null || v === undefined) return '<span class="na">N/A</span>';
+  return (v * 100).toFixed(1);
+}
+function fmtUsd(v) {
+  if (v === null || v === undefined) return '<span class="na">N/A</span>';
+  if (v >= 1000) return '$' + v.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  if (v >= 100) return '$' + v.toFixed(0);
+  return '$' + v.toFixed(2);
+}
+function fmtTime(sec) {
+  if (sec === null || sec === undefined) return '<span class="na">N/A</span>';
+  const m = sec / 60;
+  if (m >= 60) {
+    const h = Math.floor(m / 60);
+    const rem = Math.round(m % 60);
+    return `${h}h ${rem}m`;
+  }
+  return m.toFixed(1) + 'm';
+}
+function fmtTokens(n) {
+  if (n === null || n === undefined) return '<span class="na">N/A</span>';
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(0) + 'K';
+  return Math.round(n).toString();
+}
+function fmtDateTime(val) {
+  if (!val) return '未知';
+  const d = new Date(val);
+  if (Number.isNaN(d.getTime())) return String(val);
+  const pad = x => String(x).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+function escHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function scoreTint(val, minV, maxV, hue) {
+  if (val === null || val === undefined) return '';
+  const norm = maxV > minV ? Math.max(0, Math.min(1, (val - minV) / (maxV - minV))) : 0.5;
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const alpha = isDark ? (0.08 + norm * 0.28).toFixed(2) : (0.05 + norm * 0.22).toFixed(2);
+  return `background: hsla(${hue}, 78%, ${isDark ? 55 : 48}%, ${alpha});`;
+}
+
+/* ---------------- Status UI ---------------- */
+function setSyncStatus({ mode, msg, badgeText = '', badgeClass = '', metaText = '' }) {
+  const dot = document.getElementById('syncDot');
+  dot.className = `sync-dot ${mode}`;
+  document.getElementById('syncMsg').textContent = msg;
+  const badge = document.getElementById('syncBadge');
+  if (badgeText) {
+    badge.textContent = badgeText;
+    badge.className = `sync-badge ${badgeClass}`;
+    badge.style.display = '';
+  } else {
+    badge.style.display = 'none';
+  }
+  document.getElementById('syncMeta').textContent = metaText;
+}
+
+function setRefreshButtonBusy(busy, secText = '') {
+  const btn = document.getElementById('btnRefresh');
+  const icon = document.getElementById('refreshIcon');
+  const label = document.getElementById('refreshLabel');
+  btn.disabled = busy;
+  icon.className = busy ? 'spin' : '';
+  label.textContent = busy ? `获取中${secText ? ' ' + secText : '…'}` : '刷新数据';
+}
+
+/* ---------------- Data Hydration ---------------- */
+function applyDataset(dataset) {
+  RAW_DATA = dataset.records || [];
+  state.hasData = RAW_DATA.length > 0;
+
+  // Update header pills & preset tab counts
+  const harnesses = new Set(RAW_DATA.map(d => d.agent)).size;
+  const defCnt = RAW_DATA.filter(d => d.isDefault).length;
+  const hiCnt = RAW_DATA.filter(d => d.isHighlighted).length;
+  const glmCnt = RAW_DATA.filter(d => d.model.includes('GLM-5.3-Flash')).length;
+  const lunaCnt = RAW_DATA.filter(d => d.model.includes('GPT-6 Luna')).length;
+
+  document.getElementById('pillUpdated').textContent =
+    dataset.materializedAt ? `官方数据更新：${fmtDateTime(dataset.materializedAt)}` : `同步时间：${fmtDateTime(dataset.fetchedAt)}`;
+  document.getElementById('pillCounts').textContent = `共 ${RAW_DATA.length} 组完整评测 · ${harnesses} 个 Agent Harness`;
+
+  document.getElementById('cntAll').textContent = `(${RAW_DATA.length})`;
+  document.getElementById('cntDefault').textContent = `(${defCnt})`;
+  document.getElementById('cntHi').textContent = `(${hiCnt})`;
+  document.getElementById('cntGlm').textContent = glmCnt ? `(${glmCnt})` : '';
+  document.getElementById('cntLuna').textContent = lunaCnt ? `(${lunaCnt})` : '';
+
+  rebuildDropdowns();
+  renderTable();
+}
+
+function rebuildDropdowns() {
+  const agents = [...new Set(RAW_DATA.map(d => d.agent))].sort((a, b) => a.localeCompare(b));
+  const creators = [...new Set(RAW_DATA.map(d => d.creator))].sort((a, b) => a.localeCompare(b));
+  const efforts = [...new Set(RAW_DATA.map(d => d.effort))].sort((a, b) => (EFFORT_ORDER[b] ?? -1) - (EFFORT_ORDER[a] ?? -1));
+
+  const fillSelect = (id, placeholder, list, field, curVal) => {
+    const el = document.getElementById(id);
+    el.innerHTML = `<option value="">${placeholder}</option>` + list.map(v => {
+      const count = RAW_DATA.filter(d => d[field] === v).length;
+      return `<option value="${escHtml(v)}">${escHtml(v)} (${count})</option>`;
+    }).join('');
+    el.value = list.includes(curVal) ? curVal : '';
+    return el.value;
+  };
+
+  state.agent = fillSelect('filterAgent', '全部 Agent Harness', agents, 'agent', state.agent);
+  state.creator = fillSelect('filterCreator', '全部厂商 (Creator)', creators, 'creator', state.creator);
+  state.effort = fillSelect('filterEffort', '全部推理档位', efforts, 'effort', state.effort);
+}
+
+/* ---------------- Table Rendering ---------------- */
+function getFilteredData() {
+  const q = state.search.trim().toLowerCase();
+  let list = RAW_DATA.filter(r => {
+    if (state.preset === 'default' && !r.isDefault) return false;
+    if (state.preset === 'highlighted' && !r.isHighlighted) return false;
+    if (state.preset === 'glm53' && !r.model.includes('GLM-5.3-Flash')) return false;
+    if (state.preset === 'gpt6luna' && !r.model.includes('GPT-6 Luna')) return false;
+    if (state.preset === 'pinned' && !state.pinnedIds.has(r.id)) return false;
+
+    if (state.agent && r.agent !== state.agent) return false;
+    if (state.creator && r.creator !== state.creator) return false;
+    if (state.effort && r.effort !== state.effort) return false;
+
+    if (q) {
+      const hay = `${r.agent} ${r.model} ${r.creator} ${r.provider} ${r.effort} ${r.modelCreators.join(' ')}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const key = state.sortKey;
+  const mult = state.sortDir === 'asc' ? 1 : -1;
+
+  list.sort((a, b) => {
+    let va = a[key], vb = b[key];
+    const aNull = va === null || va === undefined;
+    const bNull = vb === null || vb === undefined;
+    if (aNull && bNull) return a.rank - b.rank;
+    if (aNull) return 1;
+    if (bNull) return -1;
+
+    if (key === 'effort') {
+      va = EFFORT_ORDER[va] ?? -1;
+      vb = EFFORT_ORDER[vb] ?? -1;
+      return (va - vb) * mult || (a.rank - b.rank);
+    }
+    if (typeof va === 'string') {
+      return va.localeCompare(vb) * mult || (a.rank - b.rank);
+    }
+    return (va - vb) * mult || (a.rank - b.rank);
+  });
+
+  return list;
+}
+
+function renderKPIs(rows) {
+  const kpiEl = document.getElementById('kpiGrid');
+  if (!rows.length) {
+    const label = state.isLoading && !state.hasData ? '正在加载在线数据…' : '当前筛选结果';
+    const val = state.isLoading && !state.hasData ? '…' : '0 项';
+    kpiEl.innerHTML = `<div class="kpi-card" style="grid-column:1/-1"><div class="kpi-label">${label}</div><div class="kpi-val">${val}</div></div>`;
+    return;
+  }
+  const bestBy = (fn, asc = false) => {
+    let best = null;
+    for (const r of rows) {
+      const v = fn(r);
+      if (v === null || v === undefined) continue;
+      if (!best || (asc ? v < fn(best) : v > fn(best))) best = r;
+    }
+    return best;
+  };
+
+  const topIdx = bestBy(r => r.index);
+  const topFc = bestBy(r => r.fc);
+  const topTb = bestBy(r => r.tb);
+  const topSa = bestBy(r => r.sa);
+  const lowCost = bestBy(r => r.cost, true);
+  const fastTime = bestBy(r => r.timeSec, true);
+
+  const cards = [
+    { label: '最高综合指数', val: topIdx ? (topIdx.index * 100).toFixed(1) : 'N/A', sub: topIdx ? topIdx.label : '-' },
+    { label: '最高 FrontierCode 2.0', val: topFc ? (topFc.fc * 100).toFixed(1) + '%' : 'N/A', sub: topFc ? topFc.label : '-' },
+    { label: '最高 Terminal-Bench 4.1', val: topTb ? (topTb.tb * 100).toFixed(1) + '%' : 'N/A', sub: topTb ? topTb.label : '-' },
+    { label: '最高 SWE-Atlas-QnA', val: topSa ? (topSa.sa * 100).toFixed(1) + '%' : 'N/A', sub: topSa ? topSa.label : '-' },
+    { label: '最低单任务成本', val: lowCost ? fmtUsd(lowCost.cost) : 'N/A', sub: lowCost ? lowCost.label : '-' },
+    { label: '最快平均耗时', val: fastTime ? fmtTime(fastTime.timeSec) : 'N/A', sub: fastTime ? fastTime.label : '-' },
+  ];
+
+  kpiEl.innerHTML = cards.map(c => `
+    <div class="kpi-card">
+      <div class="kpi-label">${c.label}</div>
+      <div class="kpi-val num">${c.val}</div>
+      <div class="kpi-sub" title="${escHtml(c.sub)}">${escHtml(c.sub)}</div>
+    </div>
+  `).join('');
+}
+
+function buildPercentileHtml(title, pct, formatter) {
+  if (!pct || pct.p95 === null || pct.p95 === undefined || pct.p95 <= 0) {
+    return `<div class="pct-group"><div class="pct-header"><span>${title}</span><span class="na">暂无分布数据</span></div></div>`;
+  }
+  const maxVal = pct.p95;
+  const pos = v => Math.max(0, Math.min(100, (v / maxVal) * 100));
+  const p05 = pos(pct.p05 ?? 0);
+  const p25 = pos(pct.p25 ?? 0);
+  const p50 = pos(pct.p50 ?? 0);
+  const p75 = pos(pct.p75 ?? 0);
+  const p95 = 100;
+
+  return `
+    <div class="pct-group">
+      <div class="pct-header">
+        <span><strong>${title}</strong></span>
+        <span class="mono">中位数 P50: ${formatter(pct.p50)}</span>
+      </div>
+      <div class="pct-track" title="P5: ${formatter(pct.p05)} | P25: ${formatter(pct.p25)} | P50: ${formatter(pct.p50)} | P75: ${formatter(pct.p75)} | P95: ${formatter(pct.p95)}">
+        <div class="pct-whisker" style="left:${p05}%; width:${Math.max(1, p95 - p05)}%;"></div>
+        <div class="pct-iqr" style="left:${p25}%; width:${Math.max(1.5, p75 - p25)}%;"></div>
+        <div class="pct-med" style="left:${p50}%;"></div>
+      </div>
+      <div class="pct-labels mono">
+        <span>P5: ${formatter(pct.p05)}</span>
+        <span>P25: ${formatter(pct.p25)}</span>
+        <span>P75: ${formatter(pct.p75)}</span>
+        <span>P95: ${formatter(pct.p95)}</span>
+      </div>
+    </div>
+  `;
+}
+
+function buildDetailHtml(r) {
+  const evRows = [
+    { name: 'FrontierCode-AA 2.0 (132题)', d: r.evals.fc, color: '#4f46e5' },
+    { name: 'Terminal-Bench 4.1 (66题)', d: r.evals.tb, color: '#0d9488' },
+    { name: 'SWE-Atlas-QnA-AA (124题)', d: r.evals.sa, color: '#d97706' },
+  ];
+
+  const tot = r.totTok || 1;
+  const cachePct = Math.min(100, ((r.cacheTok || 0) / tot) * 100);
+  const uncachedIn = Math.max(0, (r.inTok || 0) - (r.cacheTok || 0));
+  const uncachedPct = Math.min(100 - cachePct, (uncachedIn / tot) * 100);
+  const outPct = Math.max(0.5, 100 - cachePct - uncachedPct);
+
+  return `
+    <div class="detail-panel">
+      <div class="detail-box">
+        <div class="detail-title">
+          <span>三大子基准明细</span>
+          <span class="mono" style="text-transform:none;font-weight:500;">ID: ${escHtml(r.id.slice(0, 10))}</span>
+        </div>
+        <table class="mini-table">
+          <thead>
+            <tr>
+              <th>基准测试</th>
+              <th>得分</th>
+              <th>平均输入 Tokens</th>
+              <th>平均输出 Tokens</th>
+              <th>安全拒答</th>
+              <th>作弊违规</th>
+              <th>Agent 版本</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${evRows.map(ev => `
+              <tr>
+                <td><span class="pillar-dot" style="display:inline-block;margin-right:6px;background:${ev.color}"></span>${ev.name}</td>
+                <td class="mono" style="font-weight:700">${fmtPct(ev.d.score)}</td>
+                <td class="mono">${fmtTokens(ev.d.inTok)}</td>
+                <td class="mono">${fmtTokens(ev.d.outTok)}</td>
+                <td class="mono">${ev.d.safety > 0 ? `<span class="warn-val">${fmtPct(ev.d.safety, 2)}</span>` : '0.0%'}</td>
+                <td class="mono">${ev.d.rh === null ? '<span class="na">—</span>' : (ev.d.rh > 0 ? `<span class="warn-val">${fmtPct(ev.d.rh, 2)}</span>` : '0.0%')}</td>
+                <td class="mono" style="color:var(--text-muted)">${ev.d.ver ? escHtml(ev.d.ver) : '—'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div class="meta-kv">
+          <span>Agent 厂商：<strong>${escHtml(r.creator)}</strong></span>
+          <span>模型厂商：<strong>${escHtml(r.modelCreators.join(' + '))}</strong></span>
+          <span>评测 Provider：<strong>${escHtml(r.provider)}</strong></span>
+          <span>平均步数：<strong>${r.steps !== null ? r.steps.toFixed(1) : 'N/A'}</strong></span>
+          <span>全套评测成本：<strong>${fmtUsd(r.sumCost)}</strong></span>
+          ${r.hasTieredPricing ? '<span>计费说明：<strong>阶梯定价 (Tiered Pricing)</strong></span>' : ''}
+          ${r.isUnavailable ? '<span style="color:var(--rose)">状态：<strong>未公开 / 暂不可用 (Unavailable)</strong></span>' : ''}
+        </div>
+      </div>
+
+      <div class="detail-box">
+        <div class="detail-title"><span>成本与 Token 分布（每任务 P5 – P95）</span></div>
+        ${buildPercentileHtml('单任务成本分布 (USD)', r.pctCost, v => v != null ? '$' + v.toFixed(2) : 'N/A')}
+        ${buildPercentileHtml('单任务总 Token 分布', r.pctTok, v => v != null ? fmtTokens(v) : 'N/A')}
+        <div style="margin-top:12px;">
+          <div class="pct-header">
+            <span><strong>Token 构成拆解</strong></span>
+            <span class="mono">总计 ${fmtTokens(r.totTok)}</span>
+          </div>
+          <div class="tok-stack">
+            <div style="width:${cachePct.toFixed(1)}%;background:#0ea5e9" title="缓存命中输入: ${fmtTokens(r.cacheTok)}"></div>
+            <div style="width:${uncachedPct.toFixed(1)}%;background:#6366f1" title="未缓存输入: ${fmtTokens(uncachedIn)}"></div>
+            <div style="width:${outPct.toFixed(1)}%;background:#f59e0b" title="输出 Tokens: ${fmtTokens(r.outTok)}"></div>
+          </div>
+          <div class="pct-labels">
+            <span>● 缓存输入 ${fmtTokens(r.cacheTok)} (${fmtPct(r.cacheRate)})</span>
+            <span>● 新增输入 ${fmtTokens(uncachedIn)}</span>
+            <span>● 输出 ${fmtTokens(r.outTok)}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderTable() {
+  const rows = getFilteredData();
+  renderKPIs(rows);
+
+  document.getElementById('resultHint').textContent = `显示 ${rows.length} / ${RAW_DATA.length} 项`;
+  const tableEl = document.getElementById('indexTable');
+  tableEl.classList.toggle('show-all', state.showAllCols);
+
+  const colCount = state.showAllCols ? 19 : 12;
+  const tbody = document.getElementById('tableBody');
+
+  if (!state.hasData) {
+    if (state.isLoading) {
+      tbody.innerHTML = `<tr><td colspan="${colCount}" class="empty-state">
+        <div class="loading-spinner"></div>
+        <div style="font-weight:600;color:var(--text)">正在在线获取 Artificial Analysis Coding Agent Index 完整数据…</div>
+        <div style="font-size:12px;margin-top:4px">首次无本地快照时需要完整下载并解析官方页面数据</div>
+      </td></tr>`;
+    } else if (state.lastError) {
+      tbody.innerHTML = `<tr><td colspan="${colCount}" class="empty-state">
+        <div style="font-weight:700;color:var(--rose);margin-bottom:6px">在线数据获取失败</div>
+        <div style="font-size:12.5px;max-width:680px;margin:0 auto 14px">${escHtml(state.lastError)}</div>
+        <button class="btn btn-primary" onclick="refreshData({ manual: true })">↻ 重新获取数据</button>
+      </td></tr>`;
+    } else {
+      tbody.innerHTML = `<tr><td colspan="${colCount}" class="empty-state">暂无数据，请点击「刷新数据」获取最新榜单。</td></tr>`;
+    }
+    return;
+  }
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="${colCount}" class="empty-state">未找到符合筛选条件的 Coding Agent 配置，请尝试放宽关键词或点击「重置筛选」。</td></tr>`;
+    return;
+  }
+
+  const maxIdx = Math.max(...rows.map(r => r.index || 0), 0.6);
+  const fcVals = rows.map(r => r.fc).filter(v => v !== null);
+  const tbVals = rows.map(r => r.tb).filter(v => v !== null);
+  const saVals = rows.map(r => r.sa).filter(v => v !== null);
+  const fcMin = Math.min(...fcVals), fcMax = Math.max(...fcVals);
+  const tbMin = Math.min(...tbVals), tbMax = Math.max(...tbVals);
+  const saMin = Math.min(...saVals), saMax = Math.max(...saVals);
+
+  const html = rows.map((r, idx) => {
+    const viewRank = idx + 1;
+    const rankCls = viewRank <= 3 ? `rank-${viewRank}` : '';
+    const isExp = state.expandedIds.has(r.id);
+    const isPin = state.pinnedIds.has(r.id);
+    const barW = r.index !== null ? Math.max(2, (r.index / maxIdx) * 100) : 0;
+
+    const tags = [];
+    if (r.isDefault) tags.push('<span class="tag tag-default" title="Artificial Analysis 官方默认展示代表">Default</span>');
+    if (r.isRouter) tags.push('<span class="tag tag-router" title="多模型路由组合">Router</span>');
+    if (r.isUnavailable) tags.push('<span class="tag tag-unavail" title="暂未公开可用，无公开定价">未公开</span>');
+
+    return `
+      <tr class="data-row ${isPin ? 'pinned' : ''} ${isExp ? 'expanded' : ''}" data-id="${r.id}">
+        <td class="sticky-c1 center num"><span class="rank-num ${rankCls}" title="总榜第 #${r.rank} 名">${viewRank}</span></td>
+        <td class="sticky-c2 center" data-stop="1">
+          <input type="checkbox" class="pin-cb" data-pin="${r.id}" ${isPin ? 'checked' : ''} aria-label="勾选对比 ${escHtml(r.label)}" />
+        </td>
+        <td class="sticky-c3 left">
+          <div class="agent-cell">
+            <span class="creator-bar" style="background:${escHtml(r.creatorColor)}" title="Agent 厂商: ${escHtml(r.creator)}"></span>
+            <div class="agent-meta">
+              <div class="agent-line">
+                <span class="agent-name">${escHtml(r.agent)}</span>
+                ${tags.join('')}
+              </div>
+              <div class="model-line" title="${escHtml(r.model)} · 厂商: ${escHtml(r.creator)}">${escHtml(r.model)}</div>
+            </div>
+          </div>
+        </td>
+        <td class="center"><span class="effort-pill eff-${escHtml(r.effort)}">${escHtml(r.effort)}</span></td>
+        <td class="num">
+          <div class="score-wrap">
+            <div class="score-bar-bg"><div class="score-bar-fill" style="width:${barW.toFixed(1)}%"></div></div>
+            <span class="score-val">${fmtScore(r.index)}</span>
+          </div>
+        </td>
+        <td class="num">
+          <span class="sub-score ${r.fc === fcMax ? 'sub-best' : ''}" style="${scoreTint(r.fc, fcMin, fcMax, 239)}">${fmtPct(r.fc)}</span>
+        </td>
+        <td class="num">
+          <span class="sub-score ${r.tb === tbMax ? 'sub-best' : ''}" style="${scoreTint(r.tb, tbMin, tbMax, 173)}">${fmtPct(r.tb)}</span>
+        </td>
+        <td class="num">
+          <span class="sub-score ${r.sa === saMax ? 'sub-best' : ''}" style="${scoreTint(r.sa, saMin, saMax, 38)}">${fmtPct(r.sa)}</span>
+        </td>
+        <td class="num">${fmtUsd(r.cost)}</td>
+        <td class="num">${fmtTime(r.timeSec)}</td>
+        <td class="num">${fmtTokens(r.totTok)}</td>
+        <td class="num">${fmtPct(r.cacheRate)}</td>
+        <td class="ext-col num">${fmtUsd(r.sumCost)}</td>
+        <td class="ext-col num">${r.steps !== null ? r.steps.toFixed(1) : '<span class="na">N/A</span>'}</td>
+        <td class="ext-col num">${fmtTokens(r.inTok)}</td>
+        <td class="ext-col num">${fmtTokens(r.outTok)}</td>
+        <td class="ext-col num">${r.safetyRate > 0 ? `<span class="warn-val">${fmtPct(r.safetyRate, 2)}</span>` : '<span class="ok-val">0.0%</span>'}</td>
+        <td class="ext-col num">${r.rhRate > 0 ? `<span class="warn-val">${fmtPct(r.rhRate, 2)}</span>` : '<span class="ok-val">0.0%</span>'}</td>
+        <td class="ext-col left mono" style="font-size:12px;color:var(--text-secondary)">${escHtml(r.provider)}</td>
+      </tr>
+      <tr class="detail-row ${isExp ? 'open' : ''}" data-detail-for="${r.id}">
+        <td colspan="${colCount}">${isExp ? buildDetailHtml(r) : ''}</td>
+      </tr>
+    `;
+  }).join('');
+
+  tbody.innerHTML = html;
+  updateSortHeaders();
+  updateCompareBar();
+}
+
+function updateSortHeaders() {
+  document.querySelectorAll('#indexTable thead th[data-sort]').forEach(th => {
+    const key = th.dataset.sort;
+    const icon = th.querySelector('.sort-icon');
+    if (key === state.sortKey) {
+      th.classList.add('sorted');
+      if (icon) icon.textContent = state.sortDir === 'asc' ? '↑' : '↓';
+    } else {
+      th.classList.remove('sorted');
+      if (icon) icon.textContent = '↕';
+    }
+  });
+}
+
+function updateCompareBar() {
+  const n = state.pinnedIds.size;
+  const bar = document.getElementById('compareBar');
+  const tabPinned = document.getElementById('tabPinned');
+  document.getElementById('compareCountText').textContent = `已选择 ${n} 项配置`;
+  document.getElementById('pinnedTabCnt').textContent = `(${n})`;
+  bar.classList.toggle('visible', n > 0);
+  tabPinned.style.display = n > 0 ? '' : 'none';
+  if (n === 0 && state.preset === 'pinned') setPreset('all');
+}
+
+function setPreset(p) {
+  state.preset = p;
+  document.querySelectorAll('#presetTabs .pill-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.preset === p);
+  });
+  renderTable();
+}
+
+function openCompareModal() {
+  const items = RAW_DATA.filter(r => state.pinnedIds.has(r.id));
+  if (!items.length) return;
+  const metrics = [
+    { label: '全榜排名', get: r => r.rank, fmt: v => '#' + v, best: 'min' },
+    { label: 'Agent 厂商', get: r => r.creator, fmt: v => escHtml(v) },
+    { label: '推理档位', get: r => r.effort, fmt: v => escHtml(v) },
+    { label: '综合指数 (Index)', get: r => r.index, fmt: v => (v * 100).toFixed(1), best: 'max' },
+    { label: 'FrontierCode-AA 2.0', get: r => r.fc, fmt: v => fmtPct(v), best: 'max' },
+    { label: 'Terminal-Bench 4.1', get: r => r.tb, fmt: v => fmtPct(v), best: 'max' },
+    { label: 'SWE-Atlas-QnA-AA', get: r => r.sa, fmt: v => fmtPct(v), best: 'max' },
+    { label: '单任务成本 (USD)', get: r => r.cost, fmt: v => fmtUsd(v), best: 'min' },
+    { label: '全套评测成本 (USD)', get: r => r.sumCost, fmt: v => fmtUsd(v), best: 'min' },
+    { label: '平均耗时 (Wall Time)', get: r => r.timeSec, fmt: v => fmtTime(v), best: 'min' },
+    { label: '平均步数 (Steps)', get: r => r.steps, fmt: v => v != null ? v.toFixed(1) : 'N/A', best: 'min' },
+    { label: '总 Tokens / Task', get: r => r.totTok, fmt: v => fmtTokens(v), best: 'min' },
+    { label: '输入 Tokens / Task', get: r => r.inTok, fmt: v => fmtTokens(v) },
+    { label: '输出 Tokens / Task', get: r => r.outTok, fmt: v => fmtTokens(v) },
+    { label: '缓存命中率', get: r => r.cacheRate, fmt: v => fmtPct(v), best: 'max' },
+    { label: '安全拒答率', get: r => r.safetyRate, fmt: v => fmtPct(v, 2), best: 'min' },
+    { label: '奖励作弊违规率', get: r => r.rhRate, fmt: v => fmtPct(v, 2), best: 'min' },
+    { label: '评测 Provider', get: r => r.provider, fmt: v => escHtml(v) },
+  ];
+
+  const html = `
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th>对比维度</th>
+          ${items.map(r => `
+            <th>
+              <div style="font-weight:700;color:var(--text)">${escHtml(r.agent)}</div>
+              <div style="font-size:11.5px;font-weight:450;color:var(--text-secondary)">${escHtml(r.model)}</div>
+            </th>
+          `).join('')}
+        </tr>
+      </thead>
+      <tbody>
+        ${metrics.map(m => {
+          const vals = items.map(m.get).filter(v => typeof v === 'number' && !Number.isNaN(v));
+          const bestVal = m.best && vals.length > 1 ? (m.best === 'max' ? Math.max(...vals) : Math.min(...vals)) : null;
+          return `
+            <tr>
+              <td>${m.label}</td>
+              ${items.map(r => {
+                const v = m.get(r);
+                const isBest = bestVal !== null && v === bestVal;
+                return `<td class="num ${isBest ? 'cmp-best' : ''}">${v === null || v === undefined ? '<span class="na">N/A</span>' : m.fmt(v)}</td>`;
+              }).join('')}
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+  document.getElementById('compareModalBody').innerHTML = html;
+  document.getElementById('compareModal').classList.add('open');
+}
+
+function exportCsv() {
+  const rows = getFilteredData();
+  if (!rows.length) return;
+  const headers = [
+    'Rank', 'Agent', 'Model', 'Creator', 'Effort', 'Default', 'Provider',
+    'CodingAgentIndex', 'FrontierCode_2.0', 'TerminalBench_4.1', 'SWE_Atlas_QnA',
+    'MeanCostUSD', 'TotalSuiteCostUSD', 'MeanWallTimeSec', 'MeanSteps',
+    'MeanTotalTokens', 'MeanInputTokens', 'MeanOutputTokens', 'CacheHitRate',
+    'SafetyRefusalRate', 'RewardHackingRate'
+  ];
+  const csvEsc = v => {
+    if (v === null || v === undefined) return '';
+    const s = String(v);
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const lines = [headers.join(',')];
+  rows.forEach((r, i) => {
+    lines.push([
+      i + 1, r.agent, r.model, r.creator, r.effort, r.isDefault, r.provider,
+      r.index != null ? (r.index * 100).toFixed(2) : '',
+      r.fc != null ? (r.fc * 100).toFixed(2) : '',
+      r.tb != null ? (r.tb * 100).toFixed(2) : '',
+      r.sa != null ? (r.sa * 100).toFixed(2) : '',
+      r.cost ?? '', r.sumCost ?? '', r.timeSec ?? '', r.steps ?? '',
+      r.totTok ?? '', r.inTok ?? '', r.outTok ?? '',
+      r.cacheRate != null ? (r.cacheRate * 100).toFixed(2) : '',
+      r.safetyRate != null ? (r.safetyRate * 100).toFixed(2) : '',
+      r.rhRate != null ? (r.rhRate * 100).toFixed(2) : ''
+    ].map(csvEsc).join(','));
+  });
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `artificial-analysis-coding-agent-index-${state.preset}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ---------------- Refresh & Bootstrap Lifecycle ---------------- */
+let activeSnapshotInfo = null;
+
+async function refreshData({ manual = false } = {}) {
+  if (state.isLoading) return;
+  state.isLoading = true;
+  state.lastError = null;
+  if (!state.hasData) renderTable();
+
+  const t0 = performance.now();
+  let currentChannel = '';
+  const updateTimer = () => {
+    const sec = ((performance.now() - t0) / 1000).toFixed(1) + 's';
+    setRefreshButtonBusy(true, sec);
+    const prefix = state.hasData && !manual && activeSnapshotInfo
+      ? `已先展示本地 IndexedDB 快照（${fmtDateTime(activeSnapshotInfo.fetchedAt)}），正在后台拉取最新数据…`
+      : `正在在线获取最新完整数据${currentChannel ? `（通道：${currentChannel}）` : ''}…`;
+    setSyncStatus({
+      mode: 'loading',
+      msg: prefix,
+      badgeText: state.hasData && activeSnapshotInfo && !manual ? '快照预加载' : '在线请求中',
+      badgeClass: 'sync-badge-idb',
+      metaText: `已耗时 ${sec}`,
+    });
+  };
+  updateTimer();
+  const intervalId = setInterval(updateTimer, 150);
+
+  try {
+    const live = await fetchOnlineDataset(ch => {
+      currentChannel = ch;
+    });
+    clearInterval(intervalId);
+    state.isLoading = false;
+    setRefreshButtonBusy(false);
+
+    const secStr = (live.elapsedMs / 1000).toFixed(2) + 's';
+    applyDataset(live);
+
+    if (live.elapsedMs > SNAPSHOT_THRESHOLD_MS) {
+      const saved = await idbSaveSnapshot(live);
+      activeSnapshotInfo = saved ? live : null;
+      setSyncStatus({
+        mode: 'live',
+        msg: `在线数据已更新（共 ${live.records.length} 项，同步于 ${fmtDateTime(live.fetchedAt)}）`,
+        badgeText: saved ? `耗时 ${secStr} > 5s · 已保存 IndexedDB 快照` : `耗时 ${secStr} > 5s · 快照写入不可用`,
+        badgeClass: saved ? 'sync-badge-idb' : 'sync-badge-warn',
+        metaText: `通道: ${live.sourceName} · 耗时 ${secStr}`,
+      });
+    } else {
+      if (activeSnapshotInfo) {
+        await idbClearSnapshot();
+        activeSnapshotInfo = null;
+      }
+      setSyncStatus({
+        mode: 'live',
+        msg: `在线实时获取成功（共 ${live.records.length} 项，同步于 ${fmtDateTime(live.fetchedAt)}）`,
+        badgeText: `耗时 ${secStr} ≤ 5s · 无需保存快照`,
+        badgeClass: 'sync-badge-fast',
+        metaText: `通道: ${live.sourceName} · 耗时 ${secStr}`,
+      });
+    }
+  } catch (err) {
+    clearInterval(intervalId);
+    state.isLoading = false;
+    state.lastError = err?.message || String(err);
+    setRefreshButtonBusy(false);
+
+    if (state.hasData) {
+      setSyncStatus({
+        mode: 'snapshot',
+        msg: `在线刷新失败，已保留当前展示数据（${state.lastError}）`,
+        badgeText: activeSnapshotInfo ? '本地快照兜底' : '保留上次数据',
+        badgeClass: 'sync-badge-warn',
+        metaText: `请稍后点击「刷新数据」重试`,
+      });
+    } else {
+      setSyncStatus({
+        mode: 'error',
+        msg: `在线数据获取失败：${state.lastError}`,
+        badgeText: '获取失败',
+        badgeClass: 'sync-badge-err',
+        metaText: '请检查网络后点击「刷新数据」',
+      });
+      renderTable();
+    }
+  }
+}
+
+async function bootstrap() {
+  const snap = await idbGetSnapshot();
+  if (snap && Array.isArray(snap.records) && snap.records.length > 0) {
+    activeSnapshotInfo = snap;
+    applyDataset(snap);
+    setSyncStatus({
+      mode: 'snapshot',
+      msg: `已先展示本地 IndexedDB 快照（上次同步：${fmtDateTime(snap.fetchedAt)}），正在后台拉取最新数据…`,
+      badgeText: 'IndexedDB 快照',
+      badgeClass: 'sync-badge-idb',
+      metaText: `上次耗时 ${(snap.elapsedMs / 1000).toFixed(2)}s`,
+    });
+  }
+  await refreshData({ manual: false });
+}
+
+/* ---------------- Event Bindings ---------------- */
+function bindEvents() {
+  document.getElementById('btnRefresh').addEventListener('click', () => refreshData({ manual: true }));
+
+  document.getElementById('presetTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.pill-tab');
+    if (btn) setPreset(btn.dataset.preset);
+  });
+
+  document.querySelectorAll('.seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.showAllCols = btn.dataset.cols === 'all';
+      renderTable();
+    });
+  });
+
+  document.getElementById('searchInput').addEventListener('input', e => {
+    state.search = e.target.value;
+    renderTable();
+  });
+  document.getElementById('filterAgent').addEventListener('change', e => {
+    state.agent = e.target.value;
+    renderTable();
+  });
+  document.getElementById('filterCreator').addEventListener('change', e => {
+    state.creator = e.target.value;
+    renderTable();
+  });
+  document.getElementById('filterEffort').addEventListener('change', e => {
+    state.effort = e.target.value;
+    renderTable();
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    state.preset = 'all';
+    state.search = '';
+    state.agent = '';
+    state.creator = '';
+    state.effort = '';
+    state.sortKey = 'index';
+    state.sortDir = 'desc';
+    document.getElementById('searchInput').value = '';
+    document.getElementById('filterAgent').value = '';
+    document.getElementById('filterCreator').value = '';
+    document.getElementById('filterEffort').value = '';
+    setPreset('all');
+  });
+
+  document.querySelector('#indexTable thead').addEventListener('click', e => {
+    const th = e.target.closest('th[data-sort]');
+    if (!th) return;
+    const key = th.dataset.sort;
+    if (state.sortKey === key) {
+      state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+      state.sortKey = key;
+      state.sortDir = DEFAULT_DESC_KEYS.has(key) ? 'desc' : 'asc';
+    }
+    renderTable();
+  });
+
+  document.getElementById('tableBody').addEventListener('click', e => {
+    const cb = e.target.closest('input.pin-cb');
+    if (cb) {
+      e.stopPropagation();
+      const id = cb.dataset.pin;
+      if (cb.checked) state.pinnedIds.add(id);
+      else state.pinnedIds.delete(id);
+      const tr = cb.closest('tr.data-row');
+      if (tr) tr.classList.toggle('pinned', cb.checked);
+      updateCompareBar();
+      if (state.preset === 'pinned') renderTable();
+      return;
+    }
+    if (e.target.closest('[data-stop="1"]')) return;
+    const tr = e.target.closest('tr.data-row');
+    if (!tr) return;
+    const id = tr.dataset.id;
+    if (state.expandedIds.has(id)) state.expandedIds.delete(id);
+    else state.expandedIds.add(id);
+    renderTable();
+  });
+
+  document.getElementById('btnOpenCompare').addEventListener('click', openCompareModal);
+  document.getElementById('btnFilterPinned').addEventListener('click', () => setPreset('pinned'));
+  document.getElementById('btnClearPinned').addEventListener('click', () => {
+    state.pinnedIds.clear();
+    if (state.preset === 'pinned') state.preset = 'all';
+    renderTable();
+  });
+  document.getElementById('btnCloseModal').addEventListener('click', () => {
+    document.getElementById('compareModal').classList.remove('open');
+  });
+  document.getElementById('compareModal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.getElementById('compareModal').classList.remove('open');
+  });
+
+  document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+
+  const applyTheme = t => {
+    document.documentElement.setAttribute('data-theme', t);
+    document.getElementById('btnTheme').textContent = t === 'dark' ? '☀ 浅色模式' : '🌙 深色模式';
+    try { localStorage.setItem('aa_cai_theme', t); } catch {}
+    if (state.hasData) renderTable();
+  };
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+  try {
+    const saved = localStorage.getItem('aa_cai_theme');
+    if (saved === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.getElementById('btnTheme').textContent = '☀ 浅色模式';
+    }
+  } catch {}
+}
+
+function syncScrollViewportWidth() {
+  const sc = document.getElementById('tableScroll');
+  if (sc && sc.clientWidth > 0) {
+    sc.style.setProperty('--scroll-viewport-w', sc.clientWidth + 'px');
+  }
+}
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(syncScrollViewportWidth).observe(document.getElementById('tableScroll'));
+}
+window.addEventListener('resize', syncScrollViewportWidth);
+
+bindEvents();
+syncScrollViewportWidth();
+bootstrap();
+</script>
+</body>
+</html>
